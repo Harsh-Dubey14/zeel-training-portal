@@ -1,0 +1,21 @@
+[build]
+  command = "node build.cjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["site/*.*"]
+
+[[edge_functions]]
+  function = "protect"
+  path = "/*"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"

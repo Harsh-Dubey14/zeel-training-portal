@@ -1,0 +1,1 @@
+{"name":"zeel-training-portal","private":true,"scripts":{"user:add":"node user.cjs","start":"node server.cjs","test":"node --test auth.test.cjs"},"dependencies":{"@inquirer/password":"^7.0.0","@netlify/blobs":"^11.1.15","basic-auth":"^3.1.0","bcryptjs":"^3.0.3","express":"^5.3.0"}}

@@ -1,0 +1,8 @@
+FROM node:24-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY portal.cjs server.cjs ./
+COPY site/ site/
+ENV PORTAL_HOST=0.0.0.0
+CMD ["node", "server.cjs"]

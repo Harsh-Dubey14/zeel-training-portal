@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#102b48">
+<title>ZEEL | SAP SD Knowledge Hub</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<script src="catalog.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#library">Skip to library</a>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="ZEEL Knowledge Hub home"><span class="brandmark">zeel<span>.</span></span><span class="branddivider"></span><span class="brandtext">SAP SD <strong>Knowledge Hub</strong></span></a>
+  <div class="topright"><span class="edition"><span class="dot"></span> Training &amp; enablement</span><span class="topsep"></span><span class="client-tag">ZEEL <span> / </span> Expound Technivo</span><button id="menu" class="iconbutton mobile-only" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+</header>
+<div class="layout">
+<aside id="sidebar" class="sidebar" aria-label="Library navigation">
+  <div class="sidebar-inner"><div class="nav-label">WORKSPACE</div><nav id="workspace" class="navgroup"></nav><div class="nav-label topics-label">PROCESS AREAS</div><nav id="topics" class="navgroup"></nav>
+  <section class="sidebar-note"><div class="note-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h6"/></svg></div><strong>Training reference</strong><p>Use these guides while performing your daily SAP SD activities.</p><div class="note-date">December 2026 · ZEEL</div></section>
+  </div>
+</aside>
+<main class="main" id="main">
+  <div class="breadcrumb"><span>Knowledge Hub</span><span aria-hidden="true">/</span><strong id="crumb">All resources</strong></div>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content"><div class="eyebrow"><span></span> SAP S/4HANA CLOUD · SALES &amp; DISTRIBUTION</div><h1 id="hero-title">Your SAP SD<br class="desktop-break"> training library.</h1><p>Find step-by-step user manuals, process recordings and reference templates to support your daily operations.</p><div class="session"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>4, 11 &amp; 12 Dec 2026</span><span class="session-divider"></span><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Vrindawan ZEEL Warehouse · Hybrid</span></div></div>
+    <div class="hero-art" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="art-card a1"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></svg><span>MANUALS</span><i></i><i></i></div><div class="art-card a2"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span>LEARN</span><i></i></div><div class="art-card a3"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11M15 9v11M4 15h16"/></svg><span>REFER</span></div></div>
+  </section>
+  <section class="stats" id="stats" aria-label="Resource overview"></section>
+  <section id="library" class="library" aria-labelledby="library-title">
+    <div class="library-heading"><div><h2 id="library-title">Resource library</h2><p id="library-subtitle">Browse all training materials by process or file type.</p></div><span class="release">Training release · Dec 2026</span></div>
+    <div class="controls"><div id="tabs" class="tabs" role="group" aria-label="Resource type"></div><div class="tools"><label class="searchbox" for="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Search resources…" autocomplete="off"><kbd id="shortcut">/</kbd></label><label class="sortbox"><span class="sr-only">Sort resources</span><select id="sort"><option value="recommended">Process order</option><option value="az">Title A–Z</option><option value="za">Title Z–A</option><option value="size">File size</option></select></label></div></div>
+    <div class="resultbar"><p id="result-count" role="status" aria-live="polite"></p><div class="view-switch" role="group" aria-label="Display mode"><button id="grid-button" aria-label="Grid view" title="Grid view" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button><button id="list-button" aria-label="List view" title="List view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg></button></div></div>
+    <div id="cards" class="cards"></div><div id="empty" class="empty" hidden><div class="emptyicon">⌕</div><h3>No matching resources</h3><p>Try a different search or clear your filters.</p><button class="primary" id="reset">Clear filters</button></div>
+  </section>
+  <footer><span>ZEEL · SAP SD Knowledge Hub</span><span>Training material prepared by Expound Technivo Pvt. Ltd.</span></footer>
+</main>
+</div>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-head"><div class="viewer-title-wrap"><span id="viewer-type" class="format-pill"></span><h2 id="viewer-title"></h2><p id="viewer-subtitle"></p></div><div class="viewer-actions"><a id="viewer-open" class="secondary" target="_blank" rel="noopener noreferrer">Open in new tab <span aria-hidden="true">↗</span></a><a id="viewer-download" class="primary">Download original</a><button id="viewer-close" class="iconbutton close" aria-label="Close preview">×</button></div></div><div id="viewer-body" class="viewer-body"></div></dialog>
+<noscript><div class="noscript">JavaScript is required to browse the library. The original files are in assets/documents.</div></noscript>
+</body></html>

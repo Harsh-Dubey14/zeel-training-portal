@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage resources | ZEEL</title>
+<link rel="stylesheet" href="/admin.css"><script src="/admin.js" defer></script>
+</head>
+<body>
+<header><strong>zeel<span>.</span></strong> SAP SD &nbsp; / &nbsp; Administration <a href="/">&larr; Library</a></header>
+<main>
+<h1>Manage resources</h1>
+<p id="status" role="status">Loading library&hellip;</p>
+<div class="layout">
+<form id="upload">
+<h2>Add resource</h2>
+<label>Title<input name="title" required maxlength="120" placeholder="e.g. Sales order guide"></label>
+<label>Process area<select name="category" required></select></label>
+<label>Description<textarea name="description" rows="4" maxlength="500"></textarea></label>
+<label>File<input name="file" type="file" required accept=".pdf,.xlsx,.docx,.mp4,.m4v"></label>
+<small>PDF, DOCX, XLSX, MP4 or M4V &middot; Up to 4 MiB</small>
+<button disabled>Add to library</button>
+</form>
+<section>
+<h2>Library <span id="count"></span></h2>
+<input id="search" type="search" aria-label="Search library" placeholder="Search by title, file or process area">
+<div id="items"></div>
+</section>
+</div>
+</main></body></html>

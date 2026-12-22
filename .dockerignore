@@ -1,0 +1,9 @@
+deploy/credentials.htpasswd
+node_modules/
+README.md
+SHA256SUMS.txt
+QA.md
+.git
+
+deploy/admin.hash
+deploy/library/

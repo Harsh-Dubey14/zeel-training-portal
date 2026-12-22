@@ -1,0 +1,8 @@
+deploy/credentials.htpasswd
+node_modules/
+.netlify/
+dist/
+deploy/library/
+.env
+
+deploy/admin.hash

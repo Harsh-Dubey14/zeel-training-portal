@@ -1,0 +1,9 @@
+services:
+  portal:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./deploy/admin.hash:/app/deploy/admin.hash:ro
+      - ./deploy/library:/app/deploy/library
+    restart: unless-stopped
