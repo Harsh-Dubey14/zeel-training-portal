@@ -1,8 +1,8 @@
-const {parse} = require('basic-auth');
-const bcrypt = require('bcryptjs');
-const fs = require('node:fs/promises');
-const path = require('node:path');
-const {randomUUID} = require('node:crypto');
+import {parse} from 'basic-auth';
+import bcrypt from 'bcryptjs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {randomUUID} from 'node:crypto';
 const root = path.join(process.cwd(), 'site');
 const originals = fs.readFile(path.join(root,'catalog.js'),'utf8')
   .then(src => JSON.parse(src.slice(src.indexOf('['),src.lastIndexOf(']')+1)));
@@ -95,4 +95,4 @@ async function handle(req, adminHash, store) {
   if (!await save()) { await store.delete(id); return conflict(); }
   return json(item);
 }
-module.exports={handle,limit};
+export {handle,limit};

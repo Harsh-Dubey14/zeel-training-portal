@@ -1,8 +1,8 @@
 import {getStore} from '@netlify/blobs';
-import portal from '../../portal.cjs';
+import {handle} from '../../portal.mjs';
 
 export default async function handler(request) {
-  return portal.handle(request, process.env.PORTAL_ADMIN_HASH?.trim(),
+  return handle(request, process.env.PORTAL_ADMIN_HASH?.trim(),
     getStore({name:'training-library',consistency:'strong'}));
 }
 
