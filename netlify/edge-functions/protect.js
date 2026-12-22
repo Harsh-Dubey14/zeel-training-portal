@@ -1,5 +1,6 @@
 export default async function protect(request, context) {
   const { pathname } = new URL(request.url);
+  if (pathname === '/admin/') return context.next();
   if (!pathname.startsWith('/assets/')) {
     if (pathname.toLowerCase().startsWith('/assets/')) return new Response(null, {status: 404});
     if (!/^\/[a-zA-Z0-9.-]*(\/[a-zA-Z0-9.-]+)*$/.test(pathname))

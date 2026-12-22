@@ -22,9 +22,9 @@ const conflict = () => reply(409,'Library changed. Refresh and try again.');
 
 const adminId = 'harsh.dubey@expoundtechnivo.com';
 
-async function handle(req, adminHash, store) {
+async function handle(req, adminHash, openStore) {
   const url = new URL(req.url);
-  const route = url.pathname;
+  const route = url.pathname === '/admin/' ? '/admin' : url.pathname;
   const read = ['GET','HEAD'].includes(req.method);
   if (route.startsWith('/admin') || !read) {
     const login = parse(req.headers.get('authorization') || '');
@@ -40,6 +40,7 @@ async function handle(req, adminHash, store) {
     const mime = {html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',txt:'text/plain'};
     return reply(200,await fs.readFile(path.join(root,file)),{'Content-Type':mime[file.split('.').pop()]+'; charset=utf-8'});
   }
+  const store = openStore();
   const snapshot = await store.getWithMetadata('library',{type:'json'});
   const state = snapshot?.data || {added:[],removed:[]};
   const save = async () => (await store.setJSON('library',state,snapshot ? {onlyIfMatch:snapshot.etag}:{onlyIfNew:true})).modified;

@@ -35,7 +35,7 @@ function portal(target=file) {
     const request=new Request('http://localhost'+req.originalUrl,{
       method:req.method,headers:req.headers,body:['GET','HEAD'].includes(req.method)?undefined:req.body
     });
-    const result=await handle(request,credentials.trim(),store);
+    const result=await handle(request,credentials.trim(),()=>store);
     result.headers.forEach((value,key)=>res.set(key,value));
     if (result.status===204 && req.path.startsWith('/assets/') && ['HEAD','GET'].includes(req.method))
       return res.sendFile(req.path.slice(1),{root:path.join(__dirname,'site')});

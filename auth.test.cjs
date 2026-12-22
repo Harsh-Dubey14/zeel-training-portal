@@ -82,3 +82,30 @@ test('admin manages persistent resources and staff can only read', async t => {
   assert.equal((await request('/assets/thumbnails/sap-login.png','staff')).status,404);
   assert.doesNotMatch(await (await request('/catalog.js','staff')).text(),/Test manual|sap-login/);
 });
+
+test('Netlify admin handles configuration errors and both URL forms before opening Blobs', async t => {
+  const {default:handler,config} = await import('./netlify/functions/portal.mjs');
+  const {default:edge} = await import('./netlify/edge-functions/protect.js');
+  const original = process.env.PORTAL_ADMIN_HASH;
+  t.after(() => {
+    if (original === undefined) delete process.env.PORTAL_ADMIN_HASH;
+    else process.env.PORTAL_ADMIN_HASH = original;
+  });
+  const run = (route, password) => {
+    assert.ok(config.path.includes(route));
+    const headers = password ? {Authorization:'Basic '+Buffer.from('harsh.dubey@expoundtechnivo.com:'+password).toString('base64')} : {};
+    const req = new Request('https://example.org'+route,{headers});
+    return edge(req,{next:()=>handler(req)});
+  };
+  delete process.env.PORTAL_ADMIN_HASH;
+  assert.equal((await run('/')).status,200);
+  assert.equal((await run('/admin')).status,503);
+  process.env.PORTAL_ADMIN_HASH='invalid';
+  assert.equal((await run('/admin/')).status,503);
+  process.env.PORTAL_ADMIN_HASH=require('bcryptjs').hashSync('test password',4);
+  for (const route of ['/admin','/admin/']) {
+    assert.equal((await run(route)).status,401);
+    assert.equal((await run(route,'wrong')).status,401);
+    assert.equal((await run(route,'test password')).status,200);
+  }
+});
