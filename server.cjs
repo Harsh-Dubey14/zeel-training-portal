@@ -2,7 +2,7 @@ const express = require('express');
 const fs = require('node:fs');
 const path = require('node:path');
 const file = path.join(__dirname,'deploy','admin.hash');
-const {handle,limit} = require('./portal.cjs');
+const {handle,limit} = require('./portal.mjs');
 
 function diskStore(dir) {
   const manifest=path.join(dir,'library.json');
