@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fa;color:#102b48;font:15px/1.5 system-ui,sans-serif}
 header{display:flex;align-items:center;gap:20px;background:#102b48;color:white;padding:14px max(5%,calc((100% - 1120px)/2))}
-strong{font:bold 32px Arial;letter-spacing:-2px}strong span{color:#ff8439}
+.brandmark{width:clamp(82px,24vw,130px);background:white;padding:5px;border-radius:5px}
 header a{color:white;margin-left:auto;white-space:nowrap}
 main{width:min(90%,1120px);margin:36px auto}
 h1,h2{margin:0}h2{font-size:20px}

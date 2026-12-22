@@ -31,6 +31,22 @@ function renderCards(){
  $('cards').innerHTML=list.map(r=>{const label=r.type==='video'?'Watch':r.type==='excel'?'Preview':'Read manual';return `<article class="resource"><div class="resource-top"><span class="fileicon ${r.type}">${svg(r.type)}</span><div class="card-label"><span class="category">${esc(r.category)}</span><span class="format-pill">${esc(r.format)}</span></div><button class="save" data-save="${r.id}" aria-label="${saved.has(r.id)?'Remove saved resource':'Save resource'}: ${esc(r.title)}" aria-pressed="${saved.has(r.id)}" title="${saved.has(r.id)?'Remove saved resource':'Save resource'}">${svg('bookmark')}</button></div><div class="resource-body"><h3><button data-preview="${r.id}">${esc(r.title)}</button></h3><p class="description">${esc(r.description)}</p><div class="meta"><span>${esc(meta(r))}</span><b>·</b><span>${size(r.bytes)}</span></div></div><div class="resource-actions"><button class="preview-button" data-preview="${r.id}">${svg(r.type==='video'?'play':'eye')} ${label}</button><a class="download" href="${esc(r.path)}" download="${esc(r.filename)}" aria-label="Download ${esc(r.title)}" title="Download original">${svg('download')}<span>Download</span></a></div></article>`}).join('');
 }
 function render(){renderNav();renderCards()}
+const workspaceSection=$('workspace-section');
+workspaceSection.open=store.get('workspaceOpen',true);
+workspaceSection.addEventListener('toggle',()=>store.set('workspaceOpen',workspaceSection.open));
+const sidebarToggle=$('sidebar-toggle');
+function setCollapsed(collapsed){
+ document.querySelector('.layout').classList.toggle('collapsed',collapsed);
+ sidebarToggle.setAttribute('aria-expanded',String(!collapsed));
+ sidebarToggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
+ sidebarToggle.setAttribute('aria-label',sidebarToggle.title);
+}
+setCollapsed(store.get('sidebarCollapsed',false));
+sidebarToggle.addEventListener('click',()=>{
+ const collapsed=sidebarToggle.getAttribute('aria-expanded')==='true';
+ setCollapsed(collapsed);
+ store.set('sidebarCollapsed',collapsed);
+});
 function closeMenu(){$('sidebar').classList.remove('open');$('menu').setAttribute('aria-expanded','false');$('menu').setAttribute('aria-label','Open navigation')}
 function column(n){let s='';for(n++;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s}
 function sheetPreview(r,body){
