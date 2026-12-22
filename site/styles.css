@@ -10,3 +10,8 @@
  .layout.collapsed{grid-template-columns:minmax(0,1fr)}
  .layout.collapsed .sidebar{display:none}
 }
+.page-controls{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px);padding:8px;background:white;font-size:13px;flex-wrap:wrap}
+.page-controls button{background:#edf3fa;color:#143d64;border:1px solid #cddae6;border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}
+.page-controls button:disabled{opacity:.45;cursor:default}
+.page-sheet{flex:1;overflow:auto;text-align:center}
+.page-sheet img{width:100%;max-width:1280px;display:block;margin:auto}

@@ -7,7 +7,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["site/*.*"]
+  included_files = ["site/*.*", "site/assets/documents/*.pdf", "site/assets/previews/*.pdf"]
 
 [[edge_functions]]
   function = "protect"

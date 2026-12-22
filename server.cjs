@@ -9,6 +9,10 @@ function diskStore(dir) {
   const load=()=>fs.existsSync(manifest)?JSON.parse(fs.readFileSync(manifest,'utf8')):null;
   return {
     getWithMetadata:load,
+    async list({prefix}) {
+      const names=fs.existsSync(dir)?await fs.promises.readdir(dir):[];
+      return {blobs:names.filter(key=>key.startsWith(prefix)).map(key=>({key}))};
+    },
     setJSON(key,data,condition) {
       fs.mkdirSync(dir,{recursive:true});
       if (load()?.etag!==condition.onlyIfMatch) return {modified:false};

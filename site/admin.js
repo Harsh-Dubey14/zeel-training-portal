@@ -8,7 +8,7 @@ let resources = [], busy = false;
 
 async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers: {'X-Zeel-Admin':'1'} });
-  if (!response.ok) throw Error(response.status === 413 ? 'Maximum upload size is 4 MiB.' :
+  if (!response.ok) throw Error(response.status === 413 ? 'Maximum upload size is 10 MiB.' :
     response.status >= 500 ? 'Server unavailable. Refresh to check the library.' : await response.text());
   if (response.status !== 204) return response.json();
 }
@@ -59,8 +59,19 @@ form.onsubmit = event => {
   if (busy) return;
   const body = new FormData(form);
   change(async () => {
-    if (body.get('file').size > 4194304) throw Error('Maximum upload size is 4 MiB.');
-    const item = await api(endpoint,{method:'POST',body});
+    const file = body.get('file');
+    const chunk = 4*1024*1024;
+    if (file.size > 10*1024*1024) throw Error('Maximum upload size is 10 MiB.');
+    let item;
+    for (let offset=0; offset<file.size || offset===0; offset+=chunk) {
+      const more = offset+chunk < file.size;
+      body.set('file',file.slice(offset,offset+chunk,file.type),file.name);
+      body.set('more',more?'1':'0');
+      statusLine.textContent = 'Uploading part '+(offset/chunk+1)+' of '+Math.ceil(file.size/chunk)+'...';
+      item = await api(endpoint,{method:'POST',body});
+      if (!more) break;
+      body.set('upload',item.upload);
+    }
     resources.unshift(item);
     form.reset();
     search.value = '';

@@ -56,6 +56,12 @@ test('admin manages persistent resources and staff can only read', async t => {
     Authorization:'Basic '+Buffer.from('harsh.dubey@expoundtechnivo.com:wrong').toString('base64')
   })).status,401);
   const check='/asset-access?asset=/assets/documents/sap-login.pdf';
+  const page=await request('/preview/sap-login/1','staff');
+  assert.equal(page.status,200);
+  assert.equal(page.headers.get('x-page-count'),'3');
+  assert.equal(page.headers.get('content-type'),'image/jpeg');
+  assert.equal(Buffer.from(await page.arrayBuffer()).readUInt16BE(),0xffd8);
+  assert.equal((await request('/preview/sap-login/4','staff')).status,404);
   assert.equal((await request(check,'staff')).status,204);
   const api='/admin/resources';
   const data=new FormData();
@@ -76,7 +82,26 @@ test('admin manages persistent resources and staff can only read', async t => {
   assert.equal((await request(route,'owner','DELETE',undefined,{'X-Zeel-Admin':''})).status,403);
   assert.equal((await request(route,'owner','DELETE')).status,204);
   assert.equal((await request(item.path,'staff')).status,404);
+  const video=Buffer.alloc(10*1024*1024,7);
+  video.write('ftyp',4);
+  const part=(bytes,more)=>{
+    data.set('file',new Blob([bytes]),'training.mp4');
+    data.set('more',more?'1':'0');
+    return request(api,'owner','POST',data);
+  };
+  const chunk=4*1024*1024;
+  for(let offset=0;offset<2*chunk;offset+=chunk){
+    const result=await part(video.subarray(offset,offset+chunk),true);
+    assert.equal(result.status,200);
+    data.set('upload',(await result.json()).upload);
+  }
+  assert.equal((await part(Buffer.alloc(2*1024*1024+1),false)).status,413);
+  const uploaded=await (await part(video.subarray(2*chunk),false)).json();
+  assert.equal(uploaded.bytes,video.length);
+  assert.ok(video.equals(Buffer.from(await (await request(uploaded.path,'staff')).arrayBuffer())));
+  assert.equal((await request(api+'/'+uploaded.id,'owner','DELETE')).status,204);
   assert.equal((await request(api+'/sap-login','owner','DELETE')).status,204);
+  assert.equal((await request('/preview/sap-login/1','staff')).status,404);
   assert.equal((await request(check,'staff')).status,404);
   assert.equal((await request('/assets/documents/sap-login.pdf','staff')).status,404);
   assert.equal((await request('/assets/thumbnails/sap-login.png','staff')).status,404);
@@ -87,7 +112,11 @@ test('Netlify admin handles configuration errors and both URL forms before openi
   const {default:handler,config} = await import('./netlify/functions/portal.mjs');
   const {default:edge} = await import('./netlify/edge-functions/protect.js');
   const original = process.env.PORTAL_ADMIN_HASH;
+  const previousPublic = process.env.PORTAL_PUBLIC_ADMIN;
+  delete process.env.PORTAL_PUBLIC_ADMIN;
   t.after(() => {
+    if (previousPublic === undefined) delete process.env.PORTAL_PUBLIC_ADMIN;
+    else process.env.PORTAL_PUBLIC_ADMIN = previousPublic;
     if (original === undefined) delete process.env.PORTAL_ADMIN_HASH;
     else process.env.PORTAL_ADMIN_HASH = original;
   });
@@ -107,5 +136,12 @@ test('Netlify admin handles configuration errors and both URL forms before openi
     assert.equal((await run(route)).status,401);
     assert.equal((await run(route,'wrong')).status,401);
     assert.equal((await run(route,'test password')).status,200);
+  }
+  process.env.PORTAL_PUBLIC_ADMIN='true';
+  delete process.env.PORTAL_ADMIN_HASH;
+  for (const route of ['/admin','/admin/','/admin.js','/admin.css']) {
+    const response = await run(route);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.has('www-authenticate'),false);
   }
 });

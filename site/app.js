@@ -55,8 +55,72 @@ function sheetPreview(r,body){
  function show(index){const s=r.sheets[index];[...tabs.children].forEach((b,i)=>{b.classList.toggle('active',i===index);b.setAttribute('aria-pressed',i===index)});const cols=Math.max(1,...s.rows.map(x=>x.length));const table=document.createElement('table');table.className='sheet-table';const cap=document.createElement('caption');cap.className='sr-only';cap.textContent=s.name;table.append(cap);const head=table.createTHead().insertRow();const first=document.createElement('th');first.scope='col';first.textContent='#';head.append(first);for(let i=0;i<cols;i++){const th=document.createElement('th');th.scope='col';th.textContent=column(i);head.append(th)}const tbody=table.createTBody();s.rows.forEach((row,i)=>{const tr=tbody.insertRow();const th=document.createElement('th');th.scope='row';th.textContent=i+1;tr.append(th);for(let j=0;j<cols;j++){const cell=tr.insertCell();cell.textContent=row[j]??''}});wrap.replaceChildren(table);wrap.scrollTop=wrap.scrollLeft=0;}
  r.sheets.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.name;b.addEventListener('click',()=>show(i));tabs.append(b)});show(0);
 }
+const recentPages=new Map();
+function quickPreview(resource,body){
+ const bar=document.createElement('div');
+ bar.className='page-controls';
+ bar.innerHTML='<button type="button">Previous</button><span aria-live="polite"></span><button type="button">Next</button><button type="button">Full PDF</button>';
+ const [prev,next,full]=bar.querySelectorAll('button');
+ const status=bar.querySelector('span');
+ const panel=document.createElement('div');
+ panel.className='page-sheet';
+ const image=new Image();
+ panel.append(image);
+ body.append(bar,panel);
+ const controller=new AbortController();
+ const pages=new Map();
+ let current=1,url;
+ function stop(){
+   controller.abort();
+   if(url) URL.revokeObjectURL(url);
+   dialog.removeEventListener('close',stop);
+ }
+ dialog.addEventListener('close',stop);
+ full.onclick=()=>{
+   stop();
+   const frame=document.createElement('iframe');
+   frame.title=resource.title+' - PDF preview';
+   frame.src=resource.preview+'#page='+current+'&view=FitH';
+   body.replaceChildren(frame);
+ };
+ async function request(n){
+   const key=resource.id+'/'+n;
+   if(recentPages.has(key))return recentPages.get(key);
+   const res=await fetch('/preview/'+resource.id+'/'+n,{signal:controller.signal});
+   if(!res.ok || !res.headers.has('X-Page-Count')) throw Error('Preview unavailable');
+   const result={count:Number(res.headers.get('X-Page-Count')),blob:await res.blob()};
+   if(recentPages.size>=12)recentPages.delete(recentPages.keys().next().value);
+   recentPages.set(key,result);
+   return result;
+ }
+ function load(n){
+   if(!pages.has(n)) pages.set(n,request(n).catch(()=>{pages.delete(n);return null}));
+   return pages.get(n);
+ }
+ async function show(n){
+   prev.disabled=next.disabled=true;
+   status.textContent='Loading page '+n+'...';
+   const result=await load(n);
+   if(controller.signal.aborted)return;
+   if(!result){full.click();return}
+   current=n;
+   if(url) URL.revokeObjectURL(url);
+   url=URL.createObjectURL(result.blob);
+   image.alt=resource.title+', page '+n+'. Use Full PDF for selectable text.';
+   image.src=url;
+   panel.scrollTop=0;
+   status.textContent=n+' / '+result.count;
+   prev.disabled=n===1;
+   next.disabled=n===result.count;
+   for(const key of pages.keys()) if(Math.abs(key-n)>2)pages.delete(key);
+   if(!next.disabled && !navigator.connection?.saveData)load(n+1);
+ }
+ prev.onclick=()=>show(current-1);
+ next.onclick=()=>show(current+1);
+ show(1);
+}
 function openPreview(id){const r=resources.find(x=>x.id===id);if(!r)return;lastFocus=document.activeElement;$('viewer-title').textContent=r.title;$('viewer-type').textContent=r.format;$('viewer-subtitle').textContent=`${r.category} · ${meta(r)} · ${size(r.bytes)}`;const dl=$('viewer-download');dl.href=r.path;dl.download=r.filename;const open=$('viewer-open');open.hidden=!r.preview;open.href=r.preview||r.path;const body=$('viewer-body');body.replaceChildren();
- if(r.type==='video'&&r.preview){const wrap=document.createElement('div');wrap.className='video-wrap';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=r.preview;if(r.thumb)v.poster=r.thumb;v.setAttribute('aria-label',r.title);v.addEventListener('error',()=>{const p=document.createElement('p');p.className='preview-notice';p.textContent='Playback is unavailable in this browser. Download the original video to watch it locally.';body.prepend(p)},{once:true});wrap.append(v);body.append(wrap)}else if(r.type==='manual'&&r.preview){const info=document.createElement('div');info.className='preview-notice';info.textContent=r.format==='DOCX'?'PDF reading copy of the Word manual. Download the original for the editable document.':'PDF preview · If your browser does not display embedded PDFs, use Open in new tab or Download original.';body.append(info);const iframe=document.createElement('iframe');iframe.title=r.title+' – PDF preview';iframe.src=r.preview+'#view=FitH';body.append(iframe)}else if(r.sheets?.length){sheetPreview(r,body)}else{const p=document.createElement('div');p.className='fallback';p.textContent='Preview is unavailable. Use Download original to open the file.';body.append(p)}
+ if(r.type==='video'&&r.preview){const wrap=document.createElement('div');wrap.className='video-wrap';const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=r.preview;if(r.thumb)v.poster=r.thumb;v.setAttribute('aria-label',r.title);v.addEventListener('error',()=>{const p=document.createElement('p');p.className='preview-notice';p.textContent='Playback is unavailable in this browser. Download the original video to watch it locally.';body.prepend(p)},{once:true});wrap.append(v);body.append(wrap)}else if(r.type==='manual'&&r.preview){quickPreview(r,body)}else if(r.sheets?.length){sheetPreview(r,body)}else{const p=document.createElement('div');p.className='fallback';p.textContent='Preview is unavailable. Use Download original to open the file.';body.append(p)}
  if(!dialog.open)dialog.showModal();document.body.style.overflow='hidden';$('viewer-close').focus();
 }
 dialog.addEventListener('close',()=>{$('viewer-body').replaceChildren();document.body.style.overflow='';if(lastFocus?.isConnected)lastFocus.focus()});$('viewer-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
